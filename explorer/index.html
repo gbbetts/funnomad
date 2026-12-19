@@ -676,7 +676,7 @@
       img.src = item.coverUrl;
     }
 
-   const ARTIFACTS = [
+       const ARTIFACTS = new Array(
       {
         id: 1,
         title: "Finding Nothing",
@@ -687,7 +687,7 @@
         note: "Investigating Vancouver avant-garde writing (1959–1975) and the radical aesthetics of emptiness, counterculture, and noise.",
         color: "#f87171",
         bgHex: "#7f1d1d",
-        rgb:,
+        r: 248, g: 113, b: 113,
         motif: "vangardes",
         x: 0, y: 12, z: 220,
         phase: 0.2
@@ -702,7 +702,7 @@
         note: "Mapping the early manifestos and subterranean constellations of Canadian experimental writing, small presses, and radical form.",
         color: "#38bdf8",
         bgHex: "#0b192c",
-        rgb:,
+        r: 56, g: 189, b: 248,
         x: 240, y: -35, z: 380,
         phase: 1.1
       },
@@ -711,12 +711,12 @@
         title: "If Language",
         press: "BookThug · 2005",
         meta: "BOOK // EXPERIMENTAL POETICS",
-        coverUrl: "https://bookhugpress.ca/wp-content/uploads/2015/03/9780973718164.jpg",
+        coverUrl: "https://bookhugpress.ca",
         quip: "Artifact Discovered! What's this strange object? Someone scrambled the hull plating into fifty-six identical piles of loose Scrabble tiles—and every single pile spells a different universe.",
         note: "Fifty-six paragraph-long perfect anagrams of a single seed text—an inquiry into the materiality of syntax where letters detach and drift like stellar dust.",
         color: "#b8be56",
         bgHex: "#8d9638",
-        rgb:,
+        r: 184, g: 190, b: 86,
         x: -260, y: 55, z: 440,
         phase: 2.3
       },
@@ -730,7 +730,7 @@
         note: "150 buried poems peeled out from the words and letters of Shakespeare's Sonnet 150—a plunderverse project echoing across an empty frequency.",
         color: "#67e8f9",
         bgHex: "#164e63",
-        rgb:,
+        r: 103, g: 232, b: 249,
         motif: "birch",
         x: 150, y: 95, z: 620,
         phase: 3.0
@@ -745,7 +745,7 @@
         note: "A text built from strategic refusal and erasure—carving negative space directly into the linguistic field.",
         color: "#f472b6",
         bgHex: "#230d1b",
-        rgb:,
+        r: 244, g: 114, b: 182,
         x: -210, y: -70, z: 690,
         phase: 4.1
       },
@@ -759,7 +759,7 @@
         note: "Murmured syllables, breath-traces, and ancestral frequencies hovering at the threshold of intelligibility.",
         color: "#34d399",
         bgHex: "#082019",
-        rgb:,
+        r: 52, g: 211, b: 153,
         x: 340, y: 25, z: 780,
         phase: 4.9
       },
@@ -773,7 +773,7 @@
         note: "Translating all 154 of Shakespeare's sonnets into stained-glass rhyme matrices—where color patterns reveal hidden sonic architecture.",
         color: "#fbbf24",
         bgHex: "#241907",
-        rgb:,
+        r: 251, g: 191, b: 36,
         x: -360, y: 80, z: 910,
         phase: 5.5
       },
@@ -787,11 +787,12 @@
         note: "Deep-time cartography linking cosmic distance, historical displacement, and the uncharted edges of place.",
         color: "#e2e8f0",
         bgHex: "#0f141f",
-        rgb:,
+        r: 226, g: 232, b: 240,
         x: 15, y: -40, z: 1080,
         phase: 6.1
       }
-    ];
+    );
+
 
     ARTIFACTS.forEach(loadCoverAssets);
 
@@ -1130,9 +1131,9 @@
             ctx.translate(proj.sx, proj.sy);
 
             const auraRadius = bookH * 0.85;
-            const aura = ctx.createRadialGradient(0, 0, bookW * 0.1, 0, 0, auraRadius);
-            aura.addColorStop(0, `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${isFound ? 0.16 : 0.38})`);
-            aura.addColorStop(1, `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, 0)`);
+           const aura = ctx.createRadialGradient(0, 0, bookW * 0.1, 0, 0, auraRadius);
+            aura.addColorStop(0, `rgba(${item.r}, ${item.g}, ${item.b}, ${isFound ? 0.16 : 0.38})`);
+            aura.addColorStop(1, `rgba(${item.r}, ${item.g}, ${item.b}, 0)`);
             ctx.fillStyle = aura;
             ctx.beginPath();
             ctx.arc(0, 0, auraRadius, 0, Math.PI * 2);

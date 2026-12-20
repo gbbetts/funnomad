@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avant-Garde Canadian Literature: The Early Manifestations | Gregory Betts</title>
+  <style>
+    :root {
+      --bg-void: #05070d;
+      --bg-panel: rgba(13, 18, 30, 0.88);
+      --border-dim: rgba(56, 189, 248, 0.24);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.15);
+      --emerald: #34d399;
+      --emerald-glow: rgba(52, 211, 153, 0.15);
+      --amber: #fbbf24;
+      --amber-glow: rgba(251, 191, 36, 0.14);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(52, 211, 153, 0.06) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.1rem 2rem;
+      border-bottom: 1px solid var(--border-dim);
+      background: rgba(5, 7, 13, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    .nav-links a.return-btn {
+      color: var(--cyan);
+      border: 1px solid var(--border-dim);
+      padding: 0.35rem 0.75rem;
+      border-radius: 4px;
+      background: var(--cyan-glow);
+    }
+
+    .nav-links a.return-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    /* Telemetry Status Banner */
+    .telemetry-bar {
+      max-width: 1120px;
+      margin: 1.75rem auto 0;
+      padding: 0 1.5rem;
+    }
+
+    .telemetry-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      border: 1px solid var(--border-dim);
+      background: var(--bg-panel);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .signal-status strong {
+      color: var(--emerald);
+    }
+
+    /* Main Grid Layout */
+    .dossier-container {
+      max-width: 1120px;
+      margin: 1.75rem auto 4rem;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 2.25rem;
+      align-items: start;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .cover-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 1.1rem;
+      text-align: center;
+    }
+
+    .cover-frame {
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .cover-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .press-caption-link {
+      display: inline-block;
+      margin-top: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+    }
+
+    .press-caption-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Press Information Box */
+    .press-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .meta-row {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .meta-row:first-child {
+      padding-top: 0;
+    }
+
+    .meta-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .meta-label {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 0.2rem;
+    }
+
+    .meta-value {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .meta-value.coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      color: var(--cyan);
+    }
+
+    /* READ & BUY Action Boxes */
+    .action-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .action-box:hover {
+      transform: translateY(-2px);
+    }
+
+    .action-box .action-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .action-box .action-sub {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+      margin-top: 0.15rem;
+    }
+
+    .action-box .action-arrow {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* READ Box Styling */
+    .read-box {
+      background: var(--emerald-glow);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+    }
+
+    .read-box:hover {
+      background: rgba(52, 211, 153, 0.24);
+      border-color: var(--emerald);
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.22);
+    }
+
+    /* BUY Box Styling */
+    .buy-box {
+      background: var(--cyan-glow);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+    }
+
+    .buy-box:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.22);
+    }
+
+    /* Right Content Column */
+    .main-dossier {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 2rem 2.25rem;
+    }
+
+    .artifact-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 2.35rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      margin-bottom: 1.4rem;
+    }
+
+    /* Prize Badges */
+    .awards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .award-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      background: var(--amber-glow);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #fde68a;
+    }
+
+    .award-star {
+      color: var(--amber);
+      font-size: 0.95rem;
+    }
+
+    /* Explorer Field Log */
+    .transmission-box {
+      background: rgba(5, 7, 13, 0.75);
+      border-left: 3px solid var(--emerald);
+      border-top: 1px solid rgba(52, 211, 153, 0.22);
+      border-right: 1px solid rgba(52, 211, 153, 0.22);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.22);
+      border-radius: 0 6px 6px 0;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .transmission-header {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--emerald);
+      margin-bottom: 0.45rem;
+      text-transform: uppercase;
+    }
+
+    .transmission-quote {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.88rem;
+      color: #d1fae5;
+      line-height: 1.6;
+    }
+
+    /* Section Headings */
+    h2 {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-top: 2rem;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .overview-text p {
+      margin-bottom: 1rem;
+      color: var(--text-main);
+      font-size: 0.98rem;
+    }
+
+    /* Chapter List */
+    .chapter-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .chapter-list li {
+      padding: 0.65rem 0.9rem;
+      background: rgba(5, 7, 13, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 6px;
+      font-size: 0.93rem;
+      color: var(--text-main);
+    }
+
+    .chapter-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-right: 0.5rem;
+    }
+
+    /* Footer Navigation */
+    .dossier-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .footer-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.84rem;
+      color: var(--cyan);
+      text-decoration: none;
+      padding: 0.55rem 0.95rem;
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.06);
+      transition: all 0.2s ease;
+    }
+
+    .footer-link:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    @media (max-width: 860px) {
+      .dossier-container {
+        grid-template-columns: 1fr;
+      }
+
+      .main-dossier {
+        padding: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-nav">
+    <a href="index.html" class="brand-link">GREGORY BETTS</a>
+    <nav class="nav-links">
+      <a href="index.html" class="return-btn">← Return to Space Base</a>
+      <a href="../about.html">Bio</a>
+      <a href="../books.html">Academic</a>
+      <a href="../projects.html">Creative</a>
+    </nav>
+  </header>
+
+  <div class="telemetry-bar">
+    <div class="telemetry-inner">
+      <span class="signal-status">ARTIFACT DOSSIER // <strong>SIGNAL 02 RECOVERED</strong></span>
+      <span>SECTOR 002 // EARLY CANADIAN RADICALISM ARCHIVE (1910–1970)</span>
+    </div>
+  </div>
+
+  <main class="dossier-container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="cover-card">
+        <div class="cover-frame">
+          <img
+            src="https://utppublishing.com/cms/asset/a07db98f-f55c-4005-8e53-ef34f8d3cb7a/9781442643772.cover.jpg"
+            alt="Avant-Garde Canadian Literature: The Early Manifestations Book Cover"
+          />
+        </div>
+        <a
+          href="https://utppublishing.com/doi/book/10.3138/9781442643772"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="press-caption-link"
+        >
+          University of Toronto Press ↗
+        </a>
+      </div>
+
+      <!-- Press Information Box -->
+      <div class="press-box">
+        <div class="meta-row">
+          <span class="meta-label">Publisher</span>
+          <span class="meta-value">University of Toronto Press (2013)</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Format &amp; Length</span>
+          <span class="meta-value">328 Pages · Illustrated</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">ISBN</span>
+          <span class="meta-value">978-1-4426-4377-2</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Field Coordinates</span>
+          <span class="meta-value coords">X: -145 · Y: 038 · Z: 190</span>
+        </div>
+      </div>
+
+      <!-- 1) READ Box -->
+      <a
+        href="pdfs/Avant-Garde%20Canadian%20Literature.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="action-box read-box"
+      >
+        <div>
+          <span class="action-title">READ</span>
+          <span class="action-sub">ARCHIVAL PDF // OPEN ACCESS</span>
+        </div>
+        <span class="action-arrow">↗</span>
+      </a>
+
+      <!-- 2) BUY Box -->
+      <a
+        href="https://utppublishing.com/doi/book/10.3138/9781442643772"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="action-box buy-box"
+      >
+        <div>
+          <span class="action-title">BUY</span>
+          <span class="action-sub">UNIVERSITY OF TORONTO PRESS</span>
+        </div>
+        <span class="action-arrow">↗</span>
+      </a>
+    </aside>
+
+    <!-- Right Main Dossier -->
+    <article class="main-dossier">
+      <div class="artifact-kicker">ARTIFACT 02 // LITERARY HISTORY &amp; RADICAL MODERNISM</div>
+      <h1>Avant-Garde Canadian Literature</h1>
+      <div class="subtitle">The Early Manifestations</div>
+
+      <div class="awards-grid">
+        <div class="award-badge">
+          <span class="award-star">★</span>
+          <span>Short-listed Finalist — 2014 Gabrielle Roy Prize</span>
+        </div>
+      </div>
+
+      <div class="transmission-box">
+        <div class="transmission-header">EXPLORER 02 // FIELD TRANSMISSION LOG</div>
+        <p class="transmission-quote">
+          "Artifact Discovered! Sub-space scanners just picked up mystical manifests, Automatist shockwaves, and Vorticist blast signals radiating out of early twentieth-century Canada."
+        </p>
+      </div>
+
+      <h2>// Overview &amp; Critical Investigation</h2>
+      <div class="overview-text">
+        <p>
+          <strong>Avant-Garde Canadian Literature: The Early Manifestations</strong> challenges conventional literary histories by proving that radical avant-gardism thrived in Canada long before the postwar era—despite decades of critical neglect and institutional resistance.
+        </p>
+        <p>
+          Examining archival periodicals, manifestos, and experimental texts, Gregory Betts maps three vital constellations of early Canadian avant-garde activity: cosmic and mystical revolutionaries (1910s–1930s), Canadian Surrealists and the Automatists (1920s–1960s), and Canadian Vorticists (1920s–1970s), offering a critical vocabulary for some of the country's most daring literature.
+        </p>
+      </div>
+
+      <h2>// Archival Sectors &amp; Chapters</h2>
+      <ul class="chapter-list">
+        <li><span class="chapter-num">00 //</span> Introduction</li>
+        <li><span class="chapter-num">01 //</span> Theory of the Avant-Gardes in Canada</li>
+        <li><span class="chapter-num">02 //</span> The Cosmic Canadians</li>
+        <li><span class="chapter-num">03 //</span> Canadian Surrealism: The Automatists</li>
+        <li><span class="chapter-num">04 //</span> Canadian Vorticism</li>
+        <li><span class="chapter-num">05 //</span> L'Envoi: The Future of the Avant</li>
+      </ul>
+
+      <footer class="dossier-footer">
+        <a href="index.html" class="footer-link">← Back to Literary Space Explorer</a>
+        <a href="../books.html" class="footer-link">View Full Academic Bibliography ↗</a>
+      </footer>
+    </article>
+  </main>
+
+</body>
+</html>

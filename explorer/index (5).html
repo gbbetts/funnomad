@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gregory Betts and Literary Space</title>
+  <style>
+    :root {
+      --bg-void: #030509;
+      --bg-panel: rgba(10, 15, 26, 0.9);
+      --border-dim: rgba(56, 189, 248, 0.25);
+      --border-bright: rgba(56, 189, 248, 0.65);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.16);
+      --emerald: #34d399;
+      --emerald-glow: rgba(52, 211, 153, 0.16);
+      --amber: #fbbf24;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    #space-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #space-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Top Header */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.85rem 1.5rem;
+      background: rgba(3, 5, 9, 0.88);
+      border-bottom: 1px solid var(--border-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .nav-links a {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    .nav-links a.base-link {
+      color: var(--cyan);
+      border: 1px solid var(--border-dim);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      background: var(--cyan-glow);
+    }
+
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .telemetry-strip strong {
+      color: var(--emerald);
+    }
+
+    /* Left Archive Drawer (Crisp, No Blur/Fog) */
+    .archive-drawer {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      width: 320px;
+      z-index: 15;
+      background: #070b14;
+      border-right: 1px solid var(--border-dim);
+      display: flex;
+      flex-direction: column;
+      padding: 1.1rem;
+      overflow-y: auto;
+    }
+
+    .drawer-header {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-dim);
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .empty-archive {
+      padding: 1rem;
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .empty-archive-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .recovered-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .archive-item {
+      display: flex;
+      gap: 0.8rem;
+      padding: 0.75rem;
+      background: #0d1424;
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      align-items: flex-start;
+    }
+
+    .archive-item img {
+      width: 54px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .archive-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .archive-item-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 0.25rem;
+    }
+
+    .archive-item-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .dossier-btn {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+      text-decoration: none;
+      padding: 0.3rem 0.55rem;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 4px;
+      background: var(--emerald-glow);
+      transition: background 0.15s ease;
+    }
+
+    .dossier-btn:hover {
+      background: rgba(52, 211, 153, 0.28);
+    }
+
+    .dossier-btn.pending {
+      color: var(--text-dim);
+      border-color: rgba(100, 116, 139, 0.35);
+      background: transparent;
+      cursor: default;
+    }
+
+    /* Center Reticle */
+    .reticle {
+      position: fixed;
+      top: 50%;
+      left: calc(50% + 160px);
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .reticle::before,
+    .reticle::after {
+      content: "";
+      position: absolute;
+      background: rgba(56, 189, 248, 0.55);
+    }
+
+    .reticle::before {
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+    }
+
+    .reticle::after {
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+    }
+
+    .reticle-ring {
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      border-radius: 50%;
+    }
+
+    /* Bottom Right HUD & Flight Controls */
+    .hud-bottom-right {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 15;
+      width: 330px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .sensor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--cyan);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.55rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .sensor-alert {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .manual-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+    }
+
+    .manual-text strong {
+      color: #ffffff;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .ctrl-btn {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--border-dim);
+      color: var(--cyan);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.45rem 0;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.12s ease;
+    }
+
+    .ctrl-btn:active,
+    .ctrl-btn.active {
+      background: rgba(56, 189, 248, 0.32);
+      border-color: var(--cyan);
+    }
+
+    /* Discovery Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 4, 8, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .discovery-modal {
+      max-width: 580px;
+      width: 100%;
+      background: #0a101d;
+      border: 1px solid var(--emerald);
+      border-radius: 10px;
+      padding: 1.65rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      color: var(--emerald);
+      margin-bottom: 1rem;
+    }
+
+    .modal-body {
+      display: flex;
+      gap: 1.35rem;
+      align-items: flex-start;
+      margin-bottom: 1.35rem;
+    }
+
+    .modal-cover {
+      width: 135px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .modal-info h3 {
+      font-size: 1.35rem;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-class {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--cyan);
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-quote {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.8rem;
+      color: #d1fae5;
+      background: rgba(52, 211, 153, 0.08);
+      border-left: 2px solid var(--emerald);
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .modal-desc {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      padding-top: 1rem;
+    }
+
+    .btn-primary {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.6rem 1.05rem;
+      border-radius: 5px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--emerald);
+      background: var(--emerald);
+      color: #03150e;
+    }
+
+    .btn-primary:hover {
+      background: #6ee7b7;
+    }
+
+    .btn-secondary {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.6rem 1.05rem;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1px solid var(--border-bright);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(56, 189, 248, 0.26);
+    }
+
+    @media (max-width: 820px) {
+      .archive-drawer {
+        width: 240px;
+      }
+      .reticle {
+        left: calc(50% + 120px);
+      }
+      .hud-bottom-right {
+        width: 270px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .archive-drawer {
+        display: none;
+      }
+      .reticle {
+        left: 50%;
+      }
+      .modal-body {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="brand-group">
+      <a href="../index.html" class="brand-title">GREGORY BETTS</a>
+      <nav class="nav-links">
+        <a href="../index.html" class="base-link">← Base</a>
+        <a href="../about.html">About Me</a>
+        <a href="../books.html">Books</a>
+        <a href="../projects.html">Projects</a>
+      </nav>
+    </div>
+    <div class="telemetry-strip">
+      <span>SECTOR 001 // <strong>THE LITERARY UNKNOWN</strong></span>
+      <span>PILOT: <strong>EXPLORER 01</strong></span>
+      <span>ARTIFACTS: <strong id="found-counter">00 / 08</strong></span>
+    </div>
+  </header>
+
+  <aside class="archive-drawer">
+    <div class="drawer-header">
+      <span>OBJECTS FOUND</span>
+      <span id="drawer-counter">00 / 08</span>
+    </div>
+    <div id="empty-archive" class="empty-archive">
+      <span class="empty-archive-tag">ARTIFACT ARCHIVE // 000 — AWAITING FIRST CONTACT</span>
+      The archive is waiting. Pilot through the dark field. Approach a glowing 16-bit book cover to recover its high-resolution edition.
+    </div>
+    <div id="recovered-list" class="recovered-list"></div>
+  </aside>
+
+  <div class="reticle"><div class="reticle-ring"></div></div>
+
+  <canvas id="space-canvas"></canvas>
+
+  <div class="hud-bottom-right">
+    <div class="sensor-row">
+      <span id="sensor-status">SCANNING VOID...</span>
+      <span id="coords-readout">X: 000 Y: 000 Z: 000</span>
+    </div>
+    <div class="manual-text">
+      <strong>W / ↑</strong> fly forward · <strong>S / ↓</strong> reverse · <strong>A / ←</strong> turn left · <strong>D / →</strong> turn right (or drag mouse) · <strong>Q / E</strong> rise &amp; descend.
+    </div>
+    <div class="dpad-grid">
+      <button class="ctrl-btn" data-key="KeyW">▲ FWD</button>
+      <button class="ctrl-btn" data-key="KeyS">▼ REV</button>
+      <button class="ctrl-btn" data-key="KeyA">◀ LEFT</button>
+      <button class="ctrl-btn" data-key="KeyD">▶ RIGHT</button>
+    </div>
+  </div>
+
+  <!-- Discovery Modal -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="discovery-modal">
+      <div class="modal-kicker">ARTIFACT DISCOVERED! // SIGNAL LOCKED</div>
+      <div class="modal-body">
+        <img id="modal-cover" class="modal-cover" src="" alt="Recovered Book Cover" />
+        <div class="modal-info">
+          <h3 id="modal-title">Title</h3>
+          <div id="modal-class" class="modal-class">Classification</div>
+          <div id="modal-quote" class="modal-quote">Transmission</div>
+          <p id="modal-desc" class="modal-desc">Description</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <a id="modal-dossier-link" href="#" class="btn-primary" style="display:none;">OPEN ARTIFACT DOSSIER ↗</a>
+        <button id="continue-btn" class="btn-secondary">CONTINUE EXPLORING</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ARTIFACTS = [
+      {
+        id: "finding-nothing",
+        title: "Finding Nothing: The VanGardes, 1959–1975",
+        classification: "SIGNAL 01 // LITERARY HISTORY & COUNTERCULTURE",
+        cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrZBPJawneDiS7ZajS0QMpkW6CIBJldi5BieIstZ4yDQ&s",
+        dossierUrl: "finding-nothing.html",
+        quote: ""What's this strange object? Houston, my instruments register 'Nothing'—and somehow it weighs a ton and smells like 1960s Vancouver mimeograph ink."",
+        desc: "Winner of the 2021 Gabrielle Roy Prize and Basil Stuart-Stubbs Book Prize. A comprehensive literary history of Vancouver's postwar avant-garde.",
+        pos: { x: 0, y: 12, z: 220 },
+        color: "#38bdf8",
+        found: false
+      },
+      {
+        id: "avant-garde-canadian-literature",
+        title: "Avant-Garde Canadian Literature: The Early Manifestations",
+        classification: "SIGNAL 02 // LITERARY HISTORY & RADICAL MODERNISM",
+        cover: "https://utppublishing.com/cms/asset/a07db98f-f55c-4005-8e53-ef34f8d3cb7a/9781442643772.cover.jpg",
+        dossierUrl: "avant-garde-canadian-literature-v2.html",
+        quote: ""Sub-space scanners just picked up mystical manifests, Automatist shockwaves, and Vorticist blast signals radiating out of early twentieth-century Canada."",
+        desc: "Finalist for the 2014 Gabrielle Roy Prize. Maps cosmic revolutionaries, Canadian Surrealists, and Vorticists from 1910 to 1970.",
+        pos: { x: -160, y: 35, z: 360 },
+        color: "#fbbf24",
+        found: false
+      },
+      {
+        id: "if-language",
+        title: "If Language",
+        classification: "SIGNAL 03 // EXPERIMENTAL POETRY & ANAGRAMMATICS",
+        cover: "https://bookhugpress.ca/wp-content/uploads/2019/08/If-Language_Gregory-Betts_Bookhug-Press.jpg",
+        dossierUrl: null,
+        quote: ""Every letter on my console just rearranged itself into a new constellation—the hull is humming in pure anagrammatic syntax."",
+        desc: "Published by Book*hug Press. Radical procedural and anagrammatic poetry exploring the hidden architectures of English.",
+        pos: { x: 185, y: -25, z: 420 },
+        color: "#34d399",
+        found: false
+      },
+      {
+        id: "the-others-raisd-in-me",
+        title: "The Others Raisd in Me",
+        classification: "SIGNAL 04 // SONNET REMIX & SPECTRAL POETICS",
+        cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9yU1xS0gK2C3-aV8E7m5w9_0t6z2y1L4q3w&s",
+        dossierUrl: null,
+        quote: ""Ghost frequencies detected! Shakespeare's sonnets are echoing across the void with missing vowels and phantom voices."",
+        desc: "A radical erasure and remix of Shakespeare's 154 sonnets, uncovering spectral voices embedded within classic verse.",
+        pos: { x: -240, y: -40, z: 580 },
+        color: "#a78bfa",
+        found: false
+      },
+      {
+        id: "counterblasting-canada",
+        title: "Counterblasting Canada",
+        classification: "SIGNAL 05 // VORTICISM & MANIFESTO ARCHIVE",
+        cover: "https://www.uap.ualberta.ca/wp-content/uploads/2020/08/9781772121223.jpg",
+        dossierUrl: null,
+        quote: ""High-energy manifesto turbulence ahead! Wyndham Lewis's wartime Canadian Vorticist transmissions are still blasting at full volume."",
+        desc: "Edited by Gregory Betts. Examines Wyndham Lewis's Canadian years and the explosive legacy of Vorticist aesthetics.",
+        pos: { x: 250, y: 55, z: 660 },
+        color: "#f87171",
+        found: false
+      },
+      {
+        id: "muttertongue",
+        title: "Muttertongue",
+        classification: "SIGNAL 06 // SOUND POETRY & LINGUISTIC DRIFT",
+        cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrZBPJawneDiS7ZajS0QMpkW6CIBJldi5BieIstZ4yDQ&s",
+        dossierUrl: null,
+        quote: ""Audio sensors overloading with glossolalia, murmurs, and deep-space phonetic resonance."",
+        desc: "An exploration of acoustic poetics, voice, and the visceral materiality of spoken language.",
+        pos: { x: -90, y: 80, z: 780 },
+        color: "#38bdf8",
+        found: false
+      },
+      {
+        id: "bardcode",
+        title: "BardCode",
+        classification: "SIGNAL 07 // ALGORITHMIC & CODE POETICS",
+        cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrZBPJawneDiS7ZajS0QMpkW6CIBJldi5BieIstZ4yDQ&s",
+        dossierUrl: null,
+        quote: ""The ship's mainframe just started reciting machine-encoded poetry in binary meter."",
+        desc: "Where computational systems, cryptographic constraints, and poetic invention collide.",
+        pos: { x: 140, y: -65, z: 890 },
+        color: "#34d399",
+        found: false
+      },
+      {
+        id: "the-dark-places",
+        title: "The Dark Places",
+        classification: "SIGNAL 08 // DEEP-SPACE FICTION & DIASPORA",
+        cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrZBPJawneDiS7ZajS0QMpkW6CIBJldi5BieIstZ4yDQ&s",
+        dossierUrl: null,
+        quote: ""Telemetry reaches the outer rim: cosmic distance, unmapped memory, and eighteenth-century echoes across the abyss."",
+        desc: "Forthcoming speculative and historical fiction charting cosmic distance, mapping the unknown, and diasporic memory.",
+        pos: { x: 0, y: 15, z: 1040 },
+        color: "#fbbf24",
+        found: false
+      }
+    ];
+
+    const canvas = document.getElementById("space-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Generate 16-bit pixelated book cover sprites
+    function createPixelSprite(artifact) {
+      const off = document.createElement("canvas");
+      off.width = 24;
+      off.height = 34;
+      const octx = off.getContext("2d");
+      octx.imageSmoothingEnabled = false;
+
+      // Base cover block
+      octx.fillStyle = "#111827";
+      octx.fillRect(0, 0, 24, 34);
+
+      // Colored spine & border
+      octx.fillStyle = artifact.color;
+      octx.fillRect(0, 0, 3, 34);
+      octx.fillRect(3, 0, 21, 2);
+      octx.fillRect(3, 32, 21, 2);
+      octx.fillRect(22, 0, 2, 34);
+
+      // Abstract 16-bit cover art pattern
+      octx.fillStyle = "#f8fafc";
+      octx.fillRect(6, 5, 13, 2);
+      octx.fillRect(6, 9, 9, 2);
+
+      octx.fillStyle = artifact.color;
+      octx.fillRect(7, 14, 11, 11);
+
+      octx.fillStyle = "#0f172a";
+      octx.fillRect(9, 16, 7, 7);
+
+      octx.fillStyle = "#ffffff";
+      octx.fillRect(11, 18, 3, 3);
+
+      const img = new Image();
+      img.onload = () => {
+        octx.drawImage(img, 2, 2, 20, 30);
+      };
+      img.crossOrigin = "anonymous";
+      img.src = artifact.cover;
+
+      return off;
+    }
+
+    ARTIFACTS.forEach(a => {
+      a.sprite = createPixelSprite(a);
+    });
+
+    // Starfield & non-playable deep-space debris
+    const stars = Array.from({ length: 420 }, () => ({
+      x: (Math.random() - 0.5) * 3200,
+      y: (Math.random() - 0.5) * 3200,
+      z: Math.random() * 2400 - 400,
+      size: Math.random() * 1.8 + 0.6,
+      alpha: Math.random() * 0.7 + 0.25
+    }));
+
+    const debris = Array.from({ length: 28 }, () => ({
+      x: (Math.random() - 0.5) * 1800,
+      y: (Math.random() - 0.5) * 1200,
+      z: Math.random() * 1600 + 100,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.01,
+      size: Math.random() * 14 + 8
+    }));
+
+    // Ship state (Consistent world-space yaw/pitch so camera & movement never fight)
+    const ship = {
+      x: 0,
+      y: 0,
+      z: 0,
+      yaw: 0,
+      pitch: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      vyaw: 0,
+      vpitch: 0
+    };
+
+    const keys = {};
+    let isModalOpen = false;
+
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+        e.preventDefault();
+      }
+      keys[e.code] = true;
+      if (e.code === "Escape" && isModalOpen) {
+        closeModal();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+    });
+
+    // Mouse drag look (intuitive drag-to-steer)
+    let dragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    canvas.addEventListener("mousedown", (e) => {
+      dragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging || isModalOpen) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      ship.yaw += dx * 0.0032;
+      ship.pitch = Math.max(-0.85, Math.min(0.85, ship.pitch + dy * 0.0028));
+    });
+
+    window.addEventListener("mouseup", () => {
+      dragging = false;
+    });
+
+    // On-screen D-Pad buttons
+    document.querySelectorAll(".ctrl-btn").forEach(btn => {
+      const code = btn.dataset.key;
+      btn.addEventListener("pointerdown", () => {
+        keys[code] = true;
+        btn.classList.add("active");
+      });
+      const release = () => {
+        keys[code] = false;
+        btn.classList.remove("active");
+      };
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+    });
+
+    // 3D Camera Transform (World -> Camera Space)
+    function worldToCamera(wx, wy, wz) {
+      const dx = wx - ship.x;
+      const dy = wy - ship.y;
+      const dz = wz - ship.z;
+
+      const cosY = Math.cos(-ship.yaw);
+      const sinY = Math.sin(-ship.yaw);
+      const x1 = dx * cosY - dz * sinY;
+      const z1 = dx * sinY + dz * cosY;
+
+      const cosP = Math.cos(-ship.pitch);
+      const sinP = Math.sin(-ship.pitch);
+      const y2 = dy * cosP - z1 * sinP;
+      const z2 = dy * sinP + z1 * cosP;
+
+      return { x: x1, y: y2, z: z2 };
+    }
+
+    function updatePhysics() {
+      if (isModalOpen) return;
+
+      const turnAccel = 0.0024;
+      const moveAccel = 0.42;
+
+      if (keys["KeyA"] || keys["ArrowLeft"]) ship.vyaw -= turnAccel;
+      if (keys["KeyD"] || keys["ArrowRight"]) ship.vyaw += turnAccel;
+
+      ship.vyaw *= 0.86;
+      ship.yaw += ship.vyaw;
+
+      // Forward vector aligned cleanly with camera view
+      const forwardX = Math.sin(ship.yaw) * Math.cos(ship.pitch);
+      const forwardY = -Math.sin(ship.pitch);
+      const forwardZ = Math.cos(ship.yaw) * Math.cos(ship.pitch);
+
+      if (keys["KeyW"] || keys["ArrowUp"]) {
+        ship.vx += forwardX * moveAccel;
+        ship.vy += forwardY * moveAccel;
+        ship.vz += forwardZ * moveAccel;
+      }
+      if (keys["KeyS"] || keys["ArrowDown"]) {
+        ship.vx -= forwardX * moveAccel * 0.75;
+        ship.vy -= forwardY * moveAccel * 0.75;
+        ship.vz -= forwardZ * moveAccel * 0.75;
+      }
+      if (keys["KeyQ"]) ship.vy += moveAccel * 0.7;
+      if (keys["KeyE"]) ship.vy -= moveAccel * 0.7;
+
+      // Smooth space damping so ship glides and stops cleanly
+      ship.vx *= 0.91;
+      ship.vy *= 0.91;
+      ship.vz *= 0.91;
+
+      ship.x += ship.vx;
+      ship.y += ship.vy;
+      ship.z += ship.vz;
+
+      // Update coordinates readout
+      document.getElementById("coords-readout").textContent =
+        `X: ${String(Math.round(ship.x)).padStart(3, "0")} Y: ${String(Math.round(ship.y)).padStart(3, "0")} Z: ${String(Math.round(ship.z)).padStart(3, "0")}`;
+
+      // Proximity check & discovery trigger
+      let nearestDist = Infinity;
+      for (const art of ARTIFACTS) {
+        const dist = Math.hypot(art.pos.x - ship.x, art.pos.y - ship.y, art.pos.z - ship.z);
+        if (!art.found && dist < nearestDist) {
+          nearestDist = dist;
+        }
+        if (!art.found && dist < 46) {
+          discoverArtifact(art);
+          break;
+        }
+      }
+
+      const sensorEl = document.getElementById("sensor-status");
+      if (nearestDist < 160) {
+        sensorEl.innerHTML = `<span class="sensor-alert">SIGNAL PROXIMITY: ${Math.round(nearestDist)}m</span>`;
+      } else {
+        sensorEl.textContent = "SCANNING VOID...";
+      }
+    }
+
+    function discoverArtifact(art) {
+      art.found = true;
+      ship.vx = 0;
+      ship.vy = 0;
+      ship.vz = 0;
+      Object.keys(keys).forEach(k => keys[k] = false);
+
+      updateArchiveUI();
+
+      document.getElementById("modal-cover").src = art.cover;
+      document.getElementById("modal-title").textContent = art.title;
+      document.getElementById("modal-class").textContent = art.classification;
+      document.getElementById("modal-quote").textContent = art.quote;
+      document.getElementById("modal-desc").textContent = art.desc;
+
+      const dossierBtn = document.getElementById("modal-dossier-link");
+      if (art.dossierUrl) {
+        dossierBtn.href = art.dossierUrl;
+        dossierBtn.style.display = "inline-block";
+      } else {
+        dossierBtn.style.display = "none";
+      }
+
+      isModalOpen = true;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      isModalOpen = false;
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    document.getElementById("continue-btn").addEventListener("click", closeModal);
+
+    function updateArchiveUI() {
+      const foundItems = ARTIFACTS.filter(a => a.found);
+      const countStr = `${String(foundItems.length).padStart(2, "0")} / 08`;
+      document.getElementById("found-counter").textContent = countStr;
+      document.getElementById("drawer-counter").textContent = countStr;
+
+      const emptyBox = document.getElementById("empty-archive");
+      const listEl = document.getElementById("recovered-list");
+
+      if (foundItems.length > 0) {
+        emptyBox.style.display = "none";
+      }
+
+      listEl.innerHTML = "";
+      foundItems.forEach(art => {
+        const card = document.createElement("div");
+        card.className = "archive-item";
+
+        const actionMarkup = art.dossierUrl
+          ? `<a href="${art.dossierUrl}" class="dossier-btn">OPEN DOSSIER ↗</a>`
+          : `<span class="dossier-btn pending">SIGNAL LOGGED</span>`;
+
+        card.innerHTML = `
+          <img src="${art.cover}" alt="${art.title}" />
+          <div class="archive-item-info">
+            <div class="archive-item-title">${art.title}</div>
+            <div class="archive-item-meta">${art.classification.split("//")[0].trim()}</div>
+            ${actionMarkup}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function render(time) {
+      updatePhysics();
+
+      ctx.fillStyle = "#030509";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const sidebarOffset = window.innerWidth > 820 ? 160 : (window.innerWidth > 640 ? 120 : 0);
+      const cx = canvas.width / 2 + sidebarOffset;
+      const cy = canvas.height / 2;
+      const fov = 560;
+
+      // Render Stars
+      for (const s of stars) {
+        const cam = worldToCamera(s.x, s.y, s.z);
+        if (cam.z <= 10) continue;
+        const scale = fov / cam.z;
+        const sx = cx + cam.x * scale;
+        const sy = cy - cam.y * scale;
+        if (sx < 0 || sx > canvas.width || sy < 0 || sy > canvas.height) continue;
+
+        ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+        ctx.fillRect(sx, sy, Math.max(1, s.size * scale * 0.9), Math.max(1, s.size * scale * 0.9));
+      }
+
+      // Render Spooky Non-Playable Void Debris
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.25)";
+      ctx.lineWidth = 1;
+      for (const d of debris) {
+        d.rot += d.vrot;
+        const cam = worldToCamera(d.x, d.y, d.z);
+        if (cam.z <= 25) continue;
+        const scale = fov / cam.z;
+        const sx = cx + cam.x * scale;
+        const sy = cy - cam.y * scale;
+        const r = d.size * scale;
+
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(d.rot);
+        ctx.strokeRect(-r / 2, -r / 2, r, r * 0.65);
+        ctx.restore();
+      }
+
+      // Sort Artifacts Back-to-Front
+      const projected = ARTIFACTS.map(art => {
+        const bobY = Math.sin(time * 0.0022 + art.pos.z) * 4;
+        const cam = worldToCamera(art.pos.x, art.pos.y + bobY, art.pos.z);
+        return { art, cam };
+      })
+      .filter(item => item.cam.z > 18)
+      .sort((a, b) => b.cam.z - a.cam.z);
+
+      // Render Floating 16-bit Book Covers
+      for (const { art, cam } of projected) {
+        const scale = fov / cam.z;
+        const sx = cx + cam.x * scale;
+        const sy = cy - cam.y * scale;
+        const w = 52 * scale;
+        const h = 74 * scale;
+
+        // Beacon Glow
+        const glowRadius = Math.max(24, w * 1.15);
+        const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, glowRadius);
+        grad.addColorStop(0, art.found ? "rgba(52, 211, 153, 0.28)" : "rgba(56, 189, 248, 0.35)");
+        grad.addColorStop(1, "rgba(3, 5, 9, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp 16-bit Pixel Sprite
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = art.found ? 0.55 : 1.0;
+        ctx.drawImage(art.sprite, sx - w / 2, sy - h / 2, w, h);
+        ctx.restore();
+
+        // Distance & Signal Tag
+        if (cam.z < 950) {
+          ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = art.found ? "#34d399" : "#38bdf8";
+          const label = art.found ? "✓ RECOVERED" : `${Math.round(cam.z)}m`;
+          ctx.fillText(label, sx, sy + h / 2 + 15);
+        }
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

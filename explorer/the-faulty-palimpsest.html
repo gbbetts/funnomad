@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Faulty Palimpsest — Gregory Betts</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --surface: #121215;
+      --surface-hover: #18181d;
+      --border: #26262c;
+      --text: #ece8df;
+      --muted: #9a958b;
+      --accent: #ff5a1f;
+      --accent-soft: rgba(255, 90, 31, 0.12);
+      --serif: Georgia, "Times New Roman", Times, serif;
+      --mono: "Courier New", Courier, "Lucida Console", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      font-family: var(--serif);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 11, 12, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .brand:hover {
+      color: var(--accent);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    nav a {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      padding-bottom: 0.2rem;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    nav a:hover {
+      color: var(--text);
+    }
+
+    nav a.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 5rem;
+      flex: 1;
+    }
+
+    /* Hero Section */
+    .book-hero {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) 1fr;
+      gap: 3rem;
+      align-items: start;
+      padding-bottom: 3.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cover-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1rem;
+    }
+
+    .cover-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #1f1f24;
+    }
+
+    .cover-caption {
+      margin-top: 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 4.5vw, 3.6rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.12;
+      margin-bottom: 0.45rem;
+    }
+
+    .subtitle {
+      font-size: 1.35rem;
+      font-style: italic;
+      color: #c8c2b6;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-copy p {
+      font-size: 1.08rem;
+      color: var(--text);
+      margin-bottom: 1.1rem;
+      max-width: 680px;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 1.75rem 0;
+      padding: 1.1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .meta-item span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .meta-item strong {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.8rem 1.35rem;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+    }
+
+    /* Sections */
+    .dossier-section {
+      padding: 3.25rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dossier-section:last-of-type {
+      border-bottom: none;
+      padding-bottom: 1rem;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .section-code {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .argument-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .argument-body p {
+      font-size: 1.05rem;
+      margin-bottom: 1.15rem;
+      color: var(--text);
+    }
+
+    .manifesto-callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 1.5rem 1.65rem;
+    }
+
+    .manifesto-callout blockquote {
+      font-style: italic;
+      font-size: 1.04rem;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 0.85rem;
+    }
+
+    .manifesto-callout cite {
+      display: block;
+      font-style: normal;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* Lateral Network */
+    .network-intro {
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 1.5rem;
+      font-size: 1.02rem;
+    }
+
+    .node-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .node-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.25rem 1.35rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .node-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .node-index {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .node-name {
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .node-note {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Reviewer Comments (2 Named Nodes — 1 Each) */
+    .review-intro {
+      color: var(--muted);
+      max-width: 740px;
+      margin-bottom: 1.75rem;
+      font-size: 1.02rem;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .review-quote {
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 1.35rem;
+    }
+
+    .review-attribution {
+      border-top: 1px solid var(--border);
+      padding-top: 0.9rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .review-attribution span {
+      display: block;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .editorial-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.15rem 1.35rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .editorial-note strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Publication Info Box */
+    .pub-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .pub-box p {
+      max-width: 680px;
+      font-size: 1.04rem;
+      color: var(--text);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .book-hero,
+      .argument-grid,
+      .review-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cover-frame {
+        max-width: 340px;
+      }
+
+      .meta-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a href="index.html" class="brand">GREGORY BETTS</a>
+      <nav aria-label="Primary Navigation">
+        <a href="#argument">Argument</a>
+        <a href="#network">Network</a>
+        <a href="#reviews">Reviewer Comments</a>
+        <a href="publications.html">Publications</a>
+        <a href="index.html">Main Site</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="book-hero">
+      <div class="cover-frame">
+        <img
+          src="https://raw.githubusercontent.com/gbbetts/funnomad/refs/heads/main/explorer/pdfs/faulty%20cover.jpg"
+          alt="Cover of The Faulty Palimpsest: Messing with Canadian Literature by Gregory Betts"
+        />
+        <div class="cover-caption">
+          <span>REIMAGINING CANADA · VOL. 3</span>
+          <span>PETER LANG</span>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <p class="kicker">A NEW INTERVENTION IN CANADIAN LITERARY HISTORY</p>
+        <h1>The Faulty Palimpsest</h1>
+        <p class="subtitle">Messing with Canadian Literature</p>
+        <p>
+          <em>The Faulty Palimpsest</em> reimagines the future of the field of Canadian Literature by revisiting its past. It proposes a new method of reading laterally, across texts, to map hidden and surprising networks of conflict, influence, and aesthetics.
+        </p>
+        <p>
+          Beginning in the early 1800s, the book traces remarkable and improbable connections between writers including Lee Maracle, Frederick Douglass, John Richardson, Sheila Watson, Michael Ondaatje, and Nalo Hopkinson.
+        </p>
+
+        <div class="meta-strip">
+          <div class="meta-item">
+            <span>Publisher</span>
+            <strong>Peter Lang</strong>
+          </div>
+          <div class="meta-item">
+            <span>Series</span>
+            <strong>Reimagining Canada · Vol. 3</strong>
+          </div>
+          <div class="meta-item">
+            <span>Historical Scope</span>
+            <strong>Early 1800s – Present</strong>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="https://www.peterlang.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Peter Lang Publishing &nearr;</a>
+          <a href="index.html#faulty-palimpsest" class="btn btn-secondary">&larr; Back to Main Site</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 // The Argument -->
+    <section id="argument" class="dossier-section">
+      <div class="section-header">
+        <h2 class="section-title">Reading Laterally</h2>
+        <span class="section-code">01 // THE ARGUMENT</span>
+      </div>
+      <div class="argument-grid">
+        <div class="argument-body">
+          <p>
+            What happens when Canadian literature is read not as a settled national tradition, but as a field of overlapping histories, unresolved conflicts, and unexpected relationships?
+          </p>
+          <p>
+            <em>The Faulty Palimpsest</em> follows connections across time and between writers who are not always placed in conversation. Its lateral method moves across texts and contexts, bringing into view the histories of slavery and colonization that shaped Canadian writing, its institutions, and the critical stories told about it.
+          </p>
+          <p>
+            The book argues that attempted erasure, including failed erasure, is not a marginal feature of writing in Canada. It is one of the forces that has shaped the literature. Rather than smoothing those conflicts into a coherent national story, the book asks readers to attend to the productive, difficult sites where histories and voices meet.
+          </p>
+          <p>
+            For the sake of the future, it is time to think more consciously about the messy conflicts shaping this land.
+          </p>
+        </div>
+
+        <aside class="manifesto-callout" aria-label="Excerpt from The Faulty Palimpsest">
+          <blockquote>
+            &ldquo;I want a messy, ink-splattered page drenched with memory. I want to read literature through the fraught ecosphere of oppressions and resistances, contestations and collaborations. Call it a new realism, or a fraught realism, or even a feigned realism, but I want a writing and a writing on writing that responds to and attends to the mess.&rdquo;
+          </blockquote>
+          <cite>&mdash; Gregory Betts, The Faulty Palimpsest</cite>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 02 // Lateral Network -->
+    <section id="network" class="dossier-section">
+      <div class="section-header">
+        <h2 class="section-title">Selected Writers &amp; Historical Nodes</h2>
+        <span class="section-code">02 // LATERAL NETWORK</span>
+      </div>
+      <p class="network-intro">
+        The book&rsquo;s lateral readings draw lines between writers whose work is often separated by period, genre, geography, or critical tradition. These names offer a glimpse of the network traced through the book.
+      </p>
+      <div class="node-grid">
+        <div class="node-card">
+          <p class="node-index">NODE 01</p>
+          <h3 class="node-name">Lee Maracle</h3>
+          <p class="node-note">Indigenous sovereignty, oral memory, and writing against colonial erasure.</p>
+        </div>
+        <div class="node-card">
+          <p class="node-index">NODE 02</p>
+          <h3 class="node-name">Frederick Douglass</h3>
+          <p class="node-note">1851 Canadian visits, abolitionist networks, and transnational links to Scotland.</p>
+        </div>
+        <div class="node-card">
+          <p class="node-index">NODE 03</p>
+          <h3 class="node-name">John Richardson</h3>
+          <p class="node-note"><em>Wacousta</em>, frontier conflict, and the entangled beginnings of Canadian fiction.</p>
+        </div>
+        <div class="node-card">
+          <p class="node-index">NODE 04</p>
+          <h3 class="node-name">Sheila Watson</h3>
+          <p class="node-note">Modernist fracture, proliferating silences, and post-war formal rupture.</p>
+        </div>
+        <div class="node-card">
+          <p class="node-index">NODE 05</p>
+          <h3 class="node-name">Michael Ondaatje</h3>
+          <p class="node-note">Archival reconstruction, mythic violence, and layered historical palimpsests.</p>
+        </div>
+        <div class="node-card">
+          <p class="node-index">NODE 06</p>
+          <h3 class="node-name">Nalo Hopkinson</h3>
+          <p class="node-note">Speculative diasporas, Caribbean-Canadian linguistic remixing, and futures.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // Reviewer Comments (2 Named Nodes — 1 Each) -->
+    <section id="reviews" class="dossier-section">
+      <div class="section-header">
+        <h2 class="section-title">Independent Peer Review</h2>
+        <span class="section-code">03 // REVIEWER COMMENTS</span>
+      </div>
+      <p class="review-intro">
+        The following excerpts are drawn from independent peer-review reports submitted to Peter Lang for the <em>Vectors</em> / <em>Reimagining Canada</em> series.
+      </p>
+
+      <div class="review-grid">
+        <article class="review-card">
+          <p class="review-quote">
+            &ldquo;It deftly pokes holes in the constructivist national project that was and is CanLit and embraces instead ideas of the productive literary sites of conflict, ambiguity, and &lsquo;unerasing&rsquo; that are inherent to literatures in Canada and that need to be acknowledged and reckoned with going forward.&rdquo;
+          </p>
+          <div class="review-attribution">
+            Matthew Cormier
+            <span>Universit&eacute; de Moncton</span>
+          </div>
+        </article>
+
+        <article class="review-card">
+          <p class="review-quote">
+            &ldquo;Betts does not &lsquo;write-down&rsquo; to the reader, but has an invitational style. You don&rsquo;t have to have a background in Canadian literature to find this book engaging. Instead of alienating the reader, he extends his hand to take the reader along on his journey through the <em>Faulty Palimpsest</em>.&rdquo;
+          </p>
+          <div class="review-attribution">
+            Gabriella Reznowski
+            <span>Washington State University</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="editorial-note">
+        <strong>A note on the reviews:</strong> Both peer-review reports also offered constructive editorial suggestions—including smoother signposting for general readers, clarifying research questions upfront, and minor copyediting refinements—prior to publication. These excerpts are selected highlights rather than a claim that every aspect of the draft manuscript was uncritically endorsed.
+      </div>
+    </section>
+
+    <!-- 04 // The Book -->
+    <section id="book" class="dossier-section">
+      <div class="section-header">
+        <h2 class="section-title">Publication Information</h2>
+        <span class="section-code">04 // THE BOOK</span>
+      </div>
+      <div class="pub-box">
+        <p>
+          <em>The Faulty Palimpsest: Messing with Canadian Literature</em> is published by Peter Lang as the third volume in the <em>Reimagining Canada</em> series.
+        </p>
+        <a href="https://www.peterlang.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Peter Lang Publishing &nearr;</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; GREGORY BETTS &middot; POET, NOVELIST &amp; LITERARY HISTORIAN &middot; THE FAULTY PALIMPSEST
+  </footer>
+</body>
+</html>

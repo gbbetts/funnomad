@@ -610,6 +610,59 @@
         max-width: 300px;
       }
     }
+        /* Author Portrait & Bio Grid */
+    .author-bio-grid {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 1.75rem;
+      align-items: start;
+      margin-top: 1.25rem;
+    }
+
+    .author-portrait {
+      margin: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.65rem;
+    }
+
+    .author-portrait img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: contrast(1.03);
+    }
+
+    .author-portrait figcaption {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-top: 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .author-portrait figcaption a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .author-portrait figcaption a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .author-bio-grid {
+        grid-template-columns: 1fr;
+      }
+      .author-portrait {
+        max-width: 240px;
+      }
+    }
+
   </style>
 </head>
 <body>

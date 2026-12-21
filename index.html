@@ -610,20 +610,24 @@
         max-width: 300px;
       }
     }
-        /* Author Portrait & Bio Grid */
+      /* Author Portrait & Bio Wrap */
     .author-bio-grid {
-      display: grid;
-      grid-template-columns: 185px 1fr;
-      gap: 1.75rem;
-      align-items: start;
       margin-top: 1.25rem;
     }
 
+    .author-bio-grid::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
     .author-portrait {
-      margin: 0;
+      float: left;
+      width: 165px;
+      margin: 0.25rem 1.4rem 0.85rem 0;
       border: 1px solid var(--border);
       background: var(--surface);
-      padding: 0.65rem;
+      padding: 0.6rem;
     }
 
     .author-portrait img {
@@ -636,11 +640,11 @@
     .author-portrait figcaption {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
-      margin-top: 0.6rem;
+      gap: 0.2rem;
+      margin-top: 0.55rem;
       font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
+      font-size: 0.66rem;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--muted);
     }
@@ -654,14 +658,14 @@
       text-decoration: underline;
     }
 
-    @media (max-width: 900px) {
-      .author-bio-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 520px) {
       .author-portrait {
-        max-width: 240px;
+        float: none;
+        width: 200px;
+        margin: 0 0 1.25rem 0;
       }
     }
+
 
   </style>
 </head>
